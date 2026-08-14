@@ -5,13 +5,13 @@ This repository is a catalog of Agent Skills. Each skill is a directory under `s
 ## Add a skill
 
 1. Copy [`templates/skill`](templates/skill) to `skills/<skill-name>/`.
-2. Rename the directory to kebab-case. The directory name must match the `name` field in `SKILL.md`.
+2. Rename `TEMPLATE.md` to `SKILL.md`. The directory name must match the `name` field in `SKILL.md`.
 3. Fill in `SKILL.md` frontmatter and instructions.
 4. Add optional `scripts/`, `references/`, and `assets/` only when the agent needs them.
 5. List the skill in [README.md](README.md) under Available skills.
 6. Add the skill slug to a group in [skills.sh.json](skills.sh.json) once you have a category. Leave `groupings` empty until then; ungrouped skills still appear on skills.sh.
 
-Do not put templates or examples under `skills/`. The CLI walks that tree and would install them.
+Do not put templates or examples under `skills/`. The CLI walks that tree and would install them. Keep the starter file named `TEMPLATE.md` so `npx skills add --list` does not treat it as a skill.
 
 ## `SKILL.md` rules
 
