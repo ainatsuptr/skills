@@ -56,7 +56,7 @@ skills/<skill-name>/
 └── assets/           # optional: templates and static files
 ```
 
-Start from [`templates/skill`](templates/skill) when adding a skill. See [CONTRIBUTING.md](CONTRIBUTING.md) for the checklist.
+Start from [`templates/skill`](templates/skill) when adding a skill. Copy it to `skills/<skill-name>/`, then rename `TEMPLATE.md` to `SKILL.md`. See [CONTRIBUTING.md](CONTRIBUTING.md) for the checklist.
 
 ## License
 
