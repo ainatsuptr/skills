@@ -1,0 +1,47 @@
+## セルフチェックリスト
+
+- [ ] OpenNext `wrapper` が `aws-lambda-streaming` か
+- [ ] `output: "standalone"` と（モノレポなら）`outputFileTracingRoot` があるか
+- [ ] CloudFront に WAF（`us-east-1`）を付けているか
+- [ ] WAF `rules` が空/コメントのみでないか
+- [ ] WAF 論理名・`description` が `` `${appName} - ${$app.stage}` `` か（`"SiteWaf"` 禁止）
+- [ ] WAF 物理名 `name` が `` `${appName}-${$app.stage}` ``（スペースなし）か
+- [ ] **公開サイト**ならマネージド + RateBased + `defaultAction: allow` か（→ [assets/waf-webacl.ts](../assets/waf-webacl.ts)）
+- [ ] **社内境界**なら `defaultAction: block`（fail-closed）か（→ [assets/waf-ip-allowlist.ts](../assets/waf-ip-allowlist.ts)）
+- [ ] 社内境界で Allow が終端の IpSet `allow` か（`notStatement` + default allow ではないか）
+- [ ] API 経路がある場合 RateBased（URI スコープ）があるか（公開・社内とも）
+- [ ] 公開サイトで誤って許可リスト fail-closed を付けていないか（逆も）
+- [ ] metrics + sampledRequests が有効か
+- [ ] **本番**で Next と CF の両方にセキュリティヘッダがあるか（→ [assets/security-headers.ts](../assets/security-headers.ts)）
+- [ ] `protection: "oac-with-edge-signing"` か
+- [ ] CDN `comment` と WAF 識別子が `{AppName} - {stage}` で揃っているか
+- [ ] `minimumProtocolVersion` で古い TLS を許可していないか
+- [ ] 本番 `removal` が `"retain"` か
+- [ ] 共通タグが `app().providers.aws` と追加 Provider の両方にあるか
+- [ ] `Environment` タグが `production` | `staging` に正規化されているか
+- [ ] `sst.Secret` / `sst secret` / `Resource.*Secret` を使っていないか
+- [ ] 非機密=SSM、機密=Secrets Manager か
+- [ ] ローカルは `.env.local`、`.env.example` はキーのみ Git 管理か
+- [ ] CI で必要変数をすべて `.env.production` に書いてから `open-next-build` しているか（→ [assets/cicd-buildspec.yml](../assets/cicd-buildspec.yml)）
+- [ ] シークレットを infra にハードコードしていないか（CI 注入 + `optionalEnv` は可）
+- [ ] `@t3-oss/env-nextjs` + Zod で fail-fast しているか
+- [ ] CodeBuild でアプリ設定だけ ARN スコープか（→ [assets/cicd-staging.yaml](../assets/cicd-staging.yaml)）
+- [ ] `logs:*` / `s3:*` ではなく Sid 付きアクション列挙か
+- [ ] 不要な `cloudformation:*` を含めていないか
+- [ ] Bun のインストール版が `package.json` の `packageManager` と同一で、`curl | bash` を使っていないか
+- [ ] `BuildSpec` が `cicd/buildspec.yml` か
+- [ ] `post_build` で `$CODEBUILD_BUILD_SUCCEEDING` 確認後に `sst deploy` しているか
+- [ ] `cloudfront-keyvaluestore:*` を付与しているか
+- [ ] `iam:ListInstanceProfilesForRole` と `iam:CreateServiceLinkedRole` があるか
+- [ ] CI の `sst deploy` が turbo 非経由か
+- [ ] CI の `sst deploy` がリポジトリルートからか
+- [ ] production に Manual Approval があるか（→ [assets/cicd-production.yaml](../assets/cicd-production.yaml)）
+- [ ] モノレポで双方 `buildCommand: "exit 0"` か
+- [ ] Turborepo なら `open-next-build`/`deploy` の `dependsOn`/`outputs` が正しいか
+- [ ] Nx なら `sst init` せず手動 `sst.config.ts` + `sst install` か
+- [ ] 推奨ディレクトリ（`apps/` · `packages/` · `infra/` · `cicd/` · `docs/`）か
+- [ ] CFn を `infra/` と混在させていないか
+- [ ] Artifact バケットに暗号化・バージョニング・パブリックブロックがあるか
+- [ ] パイプライン ARN を `!Sub` 論理 ID 埋め込みで壊していないか
+- [ ] Approval `CustomData` に確認事項があるか
+- [ ] `Resource.Xxx` がすべて遅延評価か

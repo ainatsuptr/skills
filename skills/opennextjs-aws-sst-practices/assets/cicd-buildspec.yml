@@ -1,0 +1,63 @@
+version: 0.2
+
+# staging(cicd/staging.yaml) / production(cicd/production.yaml) から共通参照する。
+# SST_STAGE は CodeBuild プロジェクトの環境変数としてテンプレート側から注入する想定。
+# ここでは明示する場合の例として variables にも記載している。
+
+env:
+  variables:
+    SST_STAGE: "staging"
+  parameter-store:
+    # 参照名では ${SST_STAGE} が展開されないため、ステージ固有の実パスを指定する
+    APP_BASE_URL: "/my-app/staging/APP_BASE_URL"
+    SHARED_CONFIG_VALUE: "/my-app/shared/SHARED_CONFIG_VALUE"
+  secrets-manager:
+    SERVICE_API_KEY: "my-app/staging/service-api-key"
+    APPLICATION_SECRET: "my-app/staging/application-secret"
+
+phases:
+  install:
+    runtime-versions:
+      nodejs: 22
+    commands:
+      # package.json の "packageManager": "bun@X.Y.Z" と同一版に置き換える（固定値ではない）。curl | bash 禁止
+      - npm install -g bun@X.Y.Z
+      - bun --version
+      - bun install --frozen-lockfile
+
+  pre_build:
+    commands:
+      - bun run typecheck
+      - bun run lint
+      - bun run test
+
+  build:
+    commands:
+      # t3.env が要求するキーをすべて .env.production に揃えてからビルドする
+      # （シークレットだけでなく SSM 由来の非機密も書き出す）
+      - |
+        cat <<EOF >> apps/web/.env.production
+        APP_BASE_URL=$APP_BASE_URL
+        SHARED_CONFIG_VALUE=$SHARED_CONFIG_VALUE
+        SERVICE_API_KEY=$SERVICE_API_KEY
+        APPLICATION_SECRET=$APPLICATION_SECRET
+        EOF
+      - bunx turbo run open-next-build --filter=web
+
+  post_build:
+    commands:
+      # turbo の strict mode が CodeBuild のコンテナ認証情報を
+      # フィルタしてしまうため、sst deploy は turbo を経由せず直接実行する。
+      # かつ sst.config.ts のあるリポジトリルートから実行する
+      # （apps/web 等のサブディレクトリに cd すると、sst の Go バイナリが
+      #   カレントディレクトリ基準でパスを解決するため、sst.config.ts 側の
+      #   path: "apps/web" と二重連結され resource.enc: no such file or
+      #   directory のようなエラーになる）
+      # BUILD フェーズが失敗している場合でも CodeBuild は post_build を実行するため、
+      # $CODEBUILD_BUILD_SUCCEEDING で前段の成否を確認し、不完全な成果物でのデプロイを防ぐ
+      - |
+        if [ "$CODEBUILD_BUILD_SUCCEEDING" != "1" ]; then
+          echo "Previous phase failed. Skipping sst deploy."
+          exit 1
+        fi
+      - bunx sst deploy --stage "${SST_STAGE}"
