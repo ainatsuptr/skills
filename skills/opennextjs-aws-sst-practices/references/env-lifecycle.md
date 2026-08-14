@@ -1,6 +1,6 @@
 ## 5. 環境変数ライフサイクル
 
-**`sst.Secret` / `sst secret` / `Resource.*Secret` は使わない**（Hard Rules）。非機密は SSM、機密は Secrets Manager、ローカルは `.env.local`、CI はビルド前に t3.env 必須キーをすべて `apps/web/.env.production` へ書き出し、`@t3-oss/env-nextjs` + Zod で検証する。
+**`sst.Secret` / `sst secret` / `Resource.*Secret` は使わない**（必須ルール）。非機密は SSM、機密は Secrets Manager、ローカルは `.env.local`、CI はビルド前に t3.env 必須キーをすべて `apps/web/.env.production` へ書き出し、`@t3-oss/env-nextjs` + Zod で検証する。
 
 ```text
 Local:  apps/web/.env.local → Next.js / t3.env

@@ -37,4 +37,4 @@ export function getApiGwClient(): ApiGatewayManagementApiClient {
 
 **診断**: `Failed to collect page data` の直後に `SST links are active` エラー → import チェーンを遡る。
 
-**非推奨の別解**: `buildCommand: "exit 0"` を外す、または `sst shell -- <build>`。前者は二重ビルドと CI 認証問題を再燃させ、後者は既デプロイ前提で初回 CI に使えない。第一選択は遅延評価。
+**使わない別解**: `buildCommand: "exit 0"` を外す、または `sst shell -- <build>`。前者は二重ビルドと CI 認証問題を再燃させ、後者は既デプロイ前提で初回 CI に使えない。第一選択は遅延評価。

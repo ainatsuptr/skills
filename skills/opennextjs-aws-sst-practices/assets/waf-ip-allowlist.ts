@@ -1,17 +1,21 @@
-// 社内境界正本（推奨）: fail-closed の完全合成例（references/security.md / SKILL.md 参照）
-// 公開サイト正本は assets/waf-webacl.ts（マネージド + RateBased + defaultAction: allow）。
+// IP 許可リストあり（fail-closed）の完全合成例（references/security.md / SKILL.md 参照）
+// IP 許可リストなしは assets/waf-webacl.ts（マネージド + RateBased + defaultAction: allow）。
 //
-// 非推奨（使わない）:
+// 使わない:
 //   defaultAction: allow + priority 1 で notStatement + IpSet 外を block
-//   → 許可ルール欠落・誤優先時に全世界公開になり得る。
+//   → 許可ルール欠落・誤優先時に IP 制限が効かず全送信元を許可し得る。
 //
-// 是正パターン:
+// このテンプレート:
 //   defaultAction: block
-//   → managed (1–3) → RateBased (4, 出発点 2000/5分/IP) → AllowlistIp allow (5, 終端)
+//   → managed (1–3) → RateBased (4) → AllowlistIp allow (5, 終端)
 //   IpSet 外はどの Allow にも当たらず default block。
 //
 // IpSet / WebACL とも scope: CLOUDFRONT → us-east-1 provider 必須。
 // AWS 物理名はスペース不可。論理名・description は SKILL どおりスペース付き。
+// 論理名を固定文字列にしない。
+
+/** Example limit for a 5-minute window. Tune to the application. */
+const EXAMPLE_RATE_LIMIT_PER_IP = 1000
 
 /** Organization IPv4 allowlist (CIDR /32). Update + redeploy to change. */
 const ALLOWED_IPV4_CIDRS = [
@@ -96,15 +100,13 @@ const siteWaf = new aws.wafv2.WebAcl(
         },
       },
       {
-        // API パス向け RateBased。しきい値はアプリの並列度に合わせて調整する。
-        // 例: 5 分あたり 2000 リクエスト / IP（evaluationWindowSec: 300）。
-        // searchString は /api/trpc 等に絞ってもよい。
+        // API パス向け RateBased。しきい値はアプリに合わせて調整する。
         name: "RateLimitApi",
         priority: 4,
         action: { block: {} },
         statement: {
           rateBasedStatement: {
-            limit: 2000,
+            limit: EXAMPLE_RATE_LIMIT_PER_IP,
             aggregateKeyType: "IP",
             evaluationWindowSec: 300,
             scopeDownStatement: {

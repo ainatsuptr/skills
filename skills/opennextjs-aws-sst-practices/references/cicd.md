@@ -1,6 +1,6 @@
 ## 7. CI/CD 構成
 
-CodeCommit push → EventBridge（`PollForSourceChanges: false`）→ CodePipeline → CodeBuild（`cicd/buildspec.yml`）→ `sst deploy`。staging / production は **テンプレートを分ける**（Stages 配列を条件分岐できないため）。production のみ Manual Approval。
+このスキルの例は CodeCommit push → EventBridge（`PollForSourceChanges: false`）→ CodePipeline → CodeBuild（`cicd/buildspec.yml`）→ `sst deploy`。ソースが GitHub 等なら Source アクションを差し替える。staging / production は **テンプレートを分ける**（Stages 配列を条件分岐できないため）。production のみ Manual Approval。
 
 ### 実装時に読む参照（必須）
 
@@ -24,7 +24,7 @@ cicd/
 - Bun は **`package.json` の `packageManager` と同じ版**を `npm install -g bun@<版>` で入れる（特定版への固定ではない）。**`curl | bash` 禁止**
 - 非機密 `parameter-store`、機密 `secrets-manager`
 - t3.env 必須キーをすべて `.env.production` に書いてから `open-next-build`
-- `post_build` の `sst deploy` は turbo 非経由・リポジトリルート（Hard Rules）
+- `post_build` の `sst deploy` は turbo 非経由・リポジトリルート（必須ルール）
 - `$CODEBUILD_BUILD_SUCCEEDING` が `1` でないなら deploy しない（CodeBuild は BUILD 失敗後も `post_build` を実行する）
 
 ### CodeBuild コンテナ認証と Turborepo Strict Mode
@@ -44,7 +44,7 @@ CodeBuild は `AWS_CONTAINER_CREDENTIALS_RELATIVE_URI` で一時認証を注入�
 | Pipeline Stages | Source → Build | Source → **Approval** → Build |
 | Approval `CustomData` | なし | 本番承認の確認事項（ブランチ・コミット・テスト結果）を日本語で明記 |
 
-それ以外のリソース定義・IAM は同一。正本は参照 YAML。
+それ以外のリソース定義・IAM は同一。テンプレートは参照 YAML。
 
 ### CodeBuild IAM 方針
 
@@ -78,6 +78,6 @@ push to main → Source → Manual Approval → Build（test → open-next-build
 
 ### 適用時の注意
 
-- CodeCommit 名が `AppName` と異なる場合は `CodeCommitRepoName` を分ける
+- 例の CodeCommit 名が `AppName` と異なる場合は `CodeCommitRepoName` を分ける
 - Approval 通知が必要なら `NotificationArn`
 - GitHub 等は `CodeStarSourceConnection` 等へ変更し IAM も見直す

@@ -4,13 +4,13 @@
 - [ ] `output: "standalone"` と（モノレポなら）`outputFileTracingRoot` があるか
 - [ ] CloudFront に WAF（`us-east-1`）を付けているか
 - [ ] WAF `rules` が空/コメントのみでないか
-- [ ] WAF 論理名・`description` が `` `${appName} - ${$app.stage}` `` か（`"SiteWaf"` 禁止）
+- [ ] WAF 論理名・`description` が `` `${appName} - ${$app.stage}` `` か（論理名を固定文字列にしない）
 - [ ] WAF 物理名 `name` が `` `${appName}-${$app.stage}` ``（スペースなし）か
-- [ ] **公開サイト**ならマネージド + RateBased + `defaultAction: allow` か（→ [assets/waf-webacl.ts](../assets/waf-webacl.ts)）
-- [ ] **社内境界**なら `defaultAction: block`（fail-closed）か（→ [assets/waf-ip-allowlist.ts](../assets/waf-ip-allowlist.ts)）
-- [ ] 社内境界で Allow が終端の IpSet `allow` か（`notStatement` + default allow ではないか）
-- [ ] API 経路がある場合 RateBased（URI スコープ）があるか（公開・社内とも）
-- [ ] 公開サイトで誤って許可リスト fail-closed を付けていないか（逆も）
+- [ ] **IP 許可リストなし**ならマネージド + RateBased + `defaultAction: allow` か（→ [assets/waf-webacl.ts](../assets/waf-webacl.ts)）
+- [ ] **IP 許可リストあり**なら `defaultAction: block`（fail-closed）か（→ [assets/waf-ip-allowlist.ts](../assets/waf-ip-allowlist.ts)）
+- [ ] IP 許可リストありで Allow が終端の IpSet `allow` か（`notStatement` + default allow ではないか）
+- [ ] API 経路がある場合 RateBased（URI スコープ）があるか（許可リストの有無にかかわらず）
+- [ ] IP 許可リストなしの構成に fail-closed を付けていないか（逆も）
 - [ ] metrics + sampledRequests が有効か
 - [ ] **本番**で Next と CF の両方にセキュリティヘッダがあるか（→ [assets/security-headers.ts](../assets/security-headers.ts)）
 - [ ] `protection: "oac-with-edge-signing"` か

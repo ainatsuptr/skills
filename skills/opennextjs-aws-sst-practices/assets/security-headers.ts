@@ -1,4 +1,4 @@
-// セキュリティレスポンスヘッダの写経例（references/security.md / SKILL.md 参照）
+// セキュリティレスポンスヘッダのコピー用テンプレート（references/security.md / SKILL.md 参照）
 // 本番では Next.js headers() と CloudFront Response Headers Policy の両方必須。
 // next/font 自己ホスト前提の最小 CSP。外部 CDN フォント等を使う場合は connect-src / font-src を追加する。
 

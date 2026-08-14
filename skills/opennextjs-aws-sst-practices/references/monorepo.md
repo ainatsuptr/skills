@@ -34,9 +34,9 @@ async run() {
 }
 ```
 
-`infra/` = SST/Pulumi、`cicd/` = 素の CFn + buildspec。混在禁止。buildspec は **`cicd/buildspec.yml`**（Hard Rules）。
+`infra/` = SST/Pulumi、`cicd/` = 素の CFn + buildspec。混在禁止。buildspec は **`cicd/buildspec.yml`**（必須ルール）。
 
-**共通原則** — タスクランナーがビルド順序とキャッシュを管理する。OpenNext / SST の `buildCommand` は無効化して二重ビルドを防ぐ（Hard Rules）。
+**共通原則** — タスクランナーがビルド順序とキャッシュを管理する。OpenNext / SST の `buildCommand` は無効化して二重ビルドを防ぐ（必須ルール）。
 
 ```typescript
 // open-next.config.ts
@@ -98,7 +98,7 @@ new sst.aws.Nextjs("Site", {
 turbo run deploy --filter=web -- --stage production
 ```
 
-ローカルの `deploy` タスク定義自体は変更不要。**CI では turbo 経由で `sst deploy` しない**（Hard Rules / 「7」）。
+ローカルの `deploy` タスク定義自体は変更不要。**CI では turbo 経由で `sst deploy` しない**（必須ルール / 「7」）。
 
 ### Nx の場合
 
@@ -148,7 +148,7 @@ module.exports = composePlugins(withNx)(nextConfig)
 }
 ```
 
-`open-next-build` の `cwd` は `apps/web` でよいが、**`deploy`（`sst` 系）の cwd はリポジトリルートのまま**（Hard Rules）。`apps/web` を cwd にすると `resource.enc: no such file or directory` になる。理由は「7」。
+`open-next-build` の `cwd` は `apps/web` でよいが、**`deploy`（`sst` 系）の cwd はリポジトリルートのまま**（必須ルール）。`apps/web` を cwd にすると `resource.enc: no such file or directory` になる。理由は「7」。
 
 ```bash
 nx deploy web --configuration=production

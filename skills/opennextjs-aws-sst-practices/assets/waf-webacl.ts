@@ -1,22 +1,25 @@
-// 公開サイト正本: CloudFront 用 WAFv2 WebACL（references/security.md / SKILL.md 参照）
-// 社内・IP 許可リスト境界は assets/waf-ip-allowlist.ts（fail-closed）を使う。
+// IP 許可リストなし: CloudFront 用 WAFv2 WebACL（references/security.md / SKILL.md 参照）
+// IP 許可リストありは assets/waf-ip-allowlist.ts（fail-closed）を使う。
 // AWS 物理名はスペース不可。論理名・description は SKILL どおりスペース付き。
 // 論理名・description は `${appName} - ${$app.stage}`。物理名 name は `${appName}-${$app.stage}`。
-// provider は us-east-1。
+// 論理名を固定文字列にしない。provider は us-east-1。
 //
 // ルール順: managed 1–3 → RateBased 4。defaultAction: allow。
-// RateBased 出発点は 1000 / 5 分 / IP（公開向け。アプリ並列度で調整可）。
+// RateBased のしきい値はアプリに合わせて調整する。
+
+/** Example limit for a 5-minute window. Tune to the application. */
+const EXAMPLE_RATE_LIMIT_PER_IP = 1000
 
 const usEast1 = new aws.Provider("UsEast1", { region: "us-east-1" })
 
 const siteWaf = new aws.wafv2.WebAcl(
-  `${appName} - ${$app.stage}`, // Pulumi 論理名（"SiteWaf" 固定は使わない）
+  `${appName} - ${$app.stage}`,
   {
     // AWS 物理名はスペース不可。論理名・description は SKILL どおりスペース付き。
     name: `${appName}-${$app.stage}`,
     description: `${appName} - ${$app.stage}`, // AWS コンソールの説明欄
     scope: "CLOUDFRONT",
-    // 公開サイト: マネージド / RateBased に当たらなければ許可
+    // IP 許可リストなし: マネージド / RateBased に当たらなければ許可
     defaultAction: { allow: {} },
     visibilityConfig: {
       cloudwatchMetricsEnabled: true,
@@ -73,14 +76,13 @@ const siteWaf = new aws.wafv2.WebAcl(
         },
       },
       {
-        // API パス向け RateBased（公開向け出発点: 1000 / 5 分 / IP）。
-        // searchString は /api/trpc 等に絞ってもよい。
+        // API パス向け RateBased。しきい値はアプリに合わせて調整する。
         name: "RateLimitApi",
         priority: 4,
         action: { block: {} },
         statement: {
           rateBasedStatement: {
-            limit: 1000,
+            limit: EXAMPLE_RATE_LIMIT_PER_IP,
             aggregateKeyType: "IP",
             evaluationWindowSec: 300,
             scopeDownStatement: {

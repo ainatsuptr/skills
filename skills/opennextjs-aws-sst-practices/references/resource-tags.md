@@ -20,7 +20,7 @@ export default $config({
       home: "aws",
       providers: {
         aws: {
-          region: "ap-northeast-1",
+          region: "us-west-2", // example primary region. CloudFront WAF stays us-east-1.
           defaultTags: {
             tags: { ...defaultTags, Environment: environment },
           },
