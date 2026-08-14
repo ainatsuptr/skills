@@ -1,0 +1,38 @@
+name: Validate skills
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install skills-ref
+        run: pip install "git+https://github.com/agentskills/agentskills.git#subdirectory=skills-ref"
+
+      - name: Validate skills
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          skills=(skills/*/SKILL.md)
+          if [ ${#skills[@]} -eq 0 ]; then
+            echo "No skills to validate."
+            exit 0
+          fi
+          failed=0
+          for skill_md in "${skills[@]}"; do
+            skill_dir=$(dirname "$skill_md")
+            echo "Validating ${skill_dir}"
+            if ! skills-ref validate "${skill_dir}"; then
+              failed=1
+            fi
+          done
+          exit "${failed}"
