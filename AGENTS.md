@@ -4,7 +4,7 @@ Guidance for coding agents working in this repository.
 
 ## Repository overview
 
-Catalog of Agent Skills for Cursor, Claude Code, Codex, and other [agentskills.io](https://agentskills.io/) clients. The installable units live under `skills/`. `templates/skill` is a copy source and must not be moved under `skills/`.
+Catalog of Agent Skills for Cursor, Claude Code, Codex, and other [agentskills.io](https://agentskills.io/) clients. The installable units live under `skills/`. `templates/skill` is a copy source and must not be moved under `skills/`. The starter file is `TEMPLATE.md` (not `SKILL.md`) so the skills CLI does not list it.
 
 Install command for consumers:
 
@@ -15,7 +15,7 @@ npx skills add ainatsuptr/skills
 ## Create a skill
 
 1. Copy `templates/skill` to `skills/<skill-name>/`.
-2. Set `name` in `SKILL.md` to the directory name (kebab-case).
+2. Rename `TEMPLATE.md` to `SKILL.md`. Set `name` in `SKILL.md` to the directory name (kebab-case).
 3. Write a third-person `description` that includes both what and when.
 4. Keep `SKILL.md` under 500 lines. Put long material in `references/` and point to it from `SKILL.md`.
 5. Prefer scripts in `scripts/` over inline code for fragile or repetitive steps.
