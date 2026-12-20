@@ -4,7 +4,7 @@ Guidance for coding agents working in this repository.
 
 ## Repository overview
 
-Catalog of Agent Skills for Cursor, Claude Code, Codex, and other [agentskills.io](https://agentskills.io/) clients. The installable units live under `skills/`. `templates/skill` is a copy source and must not be moved under `skills/`. The starter file is `TEMPLATE.md` (not `SKILL.md`) so the skills CLI does not list it.
+Catalog of Agent Skills for Grok Build (Cursor), Claude Code, Codex, and other [agentskills.io](https://agentskills.io/) clients. The installable units live under `skills/`. `templates/skill` is a copy source and must not be moved under `skills/`. The starter file is `TEMPLATE.md` (not `SKILL.md`) so the skills CLI does not list it.
 
 Install command for consumers:
 
@@ -60,3 +60,21 @@ CI validates each `skills/*/SKILL.md` with `skills-ref`. Empty `skills/` (gitkee
 ```bash
 skills-ref validate ./skills/<skill-name>
 ```
+
+Follow `.grok/skills/verify/SKILL.md` before opening or updating a PR, and report the exact commands run and their results.
+
+## Workflow & quality
+
+- Keep each PR small and focused on one goal. Do not push directly to `main`.
+- Do not leave dead files, unused scripts, or excuse comments.
+- If the same validation error occurs twice, stop and document the log and hypothesis rather than stacking patches.
+
+## Security (Vault rules)
+
+- Never read, print, or commit `.env*`, `*.pem`, `*.key`, `*.crt`, cookie files, `~/.ssh/*`, `~/.aws/*`, or `~/.gcp/*`.
+- Never run `git push --force`, `git reset --hard`, or unapproved deploy/release/publish commands.
+
+## Model & usage
+
+- Cloud agents use `grok-4.7` with fast mode off (`{"fast": "false"}`). Do not use fast models.
+- Only run multi-model parallel reviews (arena / panel) when explicitly requested by the owner.
